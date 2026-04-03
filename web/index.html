@@ -1,0 +1,243 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>محلل المقالات العربية · AI</title>
+    <meta name="description" content="نظام ذكاء اصطناعي متقدم لتصنيف وتلخيص المقالات الإخبارية العربية">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@300;400;600;700;900&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+    <!-- Animated Particle Canvas -->
+    <canvas id="bgCanvas" aria-hidden="true"></canvas>
+
+    <!-- Ambient Orbs -->
+    <div class="orb orb-1" aria-hidden="true"></div>
+    <div class="orb orb-2" aria-hidden="true"></div>
+    <div class="orb orb-3" aria-hidden="true"></div>
+
+    <!-- Toast Notifications -->
+    <div id="toastContainer" class="toast-container" role="status" aria-live="polite"></div>
+
+    <!-- Page -->
+    <div class="page-wrapper">
+
+        <!-- ── Header ─────────────────────────────────── -->
+        <header class="hero-header">
+
+            <div class="logo-badge">
+                <span class="logo-icon" aria-hidden="true">
+                    <svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+                        <path d="M12 2L2 7l10 5 10-5-10-5zM2 17l10 5 10-5M2 12l10 5 10-5"
+                              stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+                    </svg>
+                </span>
+                <span class="logo-text">ArabicNLP</span>
+                <span class="logo-tag">AI</span>
+            </div>
+
+            <div class="hero-content">
+                <div class="hero-eyebrow">
+                    <span class="pulse-dot" aria-hidden="true"></span>
+                    <span>نظام الذكاء الاصطناعي · النسخة ١.٠</span>
+                </div>
+
+                <h1 class="hero-title">
+                    <span class="gradient-text">تحليل وتلخيص</span><br>
+                    المقالات العربية
+                </h1>
+
+                <p class="hero-subtitle">
+                    أدخل نص مقالك الإخباري وسيقوم النظام بتصنيفه وتلخيصه
+                    باستخدام أحدث نماذج الذكاء الاصطناعي
+                </p>
+
+                <!-- Feature Pills -->
+                <div class="features-row">
+                    <div class="feature-pill">
+                        <span class="pill-icon" aria-hidden="true">⚡</span>
+                        <span>تصنيف فوري</span>
+                    </div>
+                    <div class="feature-pill">
+                        <span class="pill-icon" aria-hidden="true">✦</span>
+                        <span>تلخيص ذكي</span>
+                    </div>
+                    <div class="feature-pill">
+                        <span class="pill-icon" aria-hidden="true">🔒</span>
+                        <span>معالجة محلية</span>
+                    </div>
+                </div>
+            </div>
+
+        </header>
+
+        <!-- ── Main Content ────────────────────────────── -->
+        <main class="main-content">
+
+            <!-- Input Card -->
+            <section class="glass-card input-card" id="inputCard">
+                <div class="card-header">
+                    <div class="card-title-group">
+                        <div class="card-icon-wrap" aria-hidden="true">
+                            <svg viewBox="0 0 24 24" fill="none">
+                                <path d="M11 4H4a2 2 0 00-2 2v14a2 2 0 002 2h14a2 2 0 002-2v-7"
+                                      stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+                                <path d="M18.5 2.5a2.121 2.121 0 013 3L12 15l-4 1 1-4 9.5-9.5z"
+                                      stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+                            </svg>
+                        </div>
+                        <div>
+                            <h2 class="card-title">إدخال المقال</h2>
+                            <p class="card-subtitle">الصق نص المقال الإخباري هنا</p>
+                        </div>
+                    </div>
+                    <div class="char-counter" aria-live="polite">
+                        <span id="charCount">0</span><span class="char-sep"> حرف</span>
+                    </div>
+                </div>
+
+                <div class="textarea-wrapper">
+                    <textarea
+                        id="articleText"
+                        placeholder="ابدأ بكتابة أو لصق نص المقال الإخباري هنا...&#10;&#10;كلما كان النص أطول، كانت النتائج أكثر دقة."
+                        rows="10"
+                        aria-label="نص المقال"
+                    ></textarea>
+                    <div class="textarea-glow" aria-hidden="true"></div>
+                    <div class="textarea-border-anim" aria-hidden="true"></div>
+
+                    <button class="clear-btn" id="clearBtn" title="مسح النص" aria-label="مسح النص">
+                        <svg viewBox="0 0 24 24" fill="none">
+                            <path d="M18 6L6 18M6 6l12 12" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"/>
+                        </svg>
+                    </button>
+                </div>
+
+                <!-- Error Message -->
+                <div id="errorMsg" class="error-banner hidden" role="alert">
+                    <span class="error-icon" aria-hidden="true">⚠</span>
+                    <span id="errorText">يجب إدخال نص المقال!</span>
+                </div>
+
+                <!-- Analyze Button -->
+                <button id="analyzeBtn" class="analyze-btn" onclick="analyzeArticle()" aria-label="تحليل المقال">
+                    <span class="btn-bg" aria-hidden="true"></span>
+                    <span class="btn-glow" aria-hidden="true"></span>
+                    <span class="btn-content">
+                        <span class="btn-icon" aria-hidden="true">
+                            <svg viewBox="0 0 24 24" fill="none">
+                                <circle cx="11" cy="11" r="8" stroke="currentColor" stroke-width="2"/>
+                                <path d="m21 21-4.35-4.35" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+                                <path d="M11 8v6M8 11h6" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+                            </svg>
+                        </span>
+                        <span class="btn-label">تحليل المقال</span>
+                        <span class="btn-arrow" aria-hidden="true">←</span>
+                    </span>
+                    <span class="btn-shimmer" aria-hidden="true"></span>
+                </button>
+            </section>
+
+            <!-- Loading State -->
+            <section id="loadingState" class="loading-section hidden" aria-live="polite" aria-label="جاري التحليل">
+                <div class="loading-card">
+                    <div class="ai-loader" aria-hidden="true">
+                        <div class="loader-ring loader-ring-1"></div>
+                        <div class="loader-ring loader-ring-2"></div>
+                        <div class="loader-ring loader-ring-3"></div>
+                        <div class="loader-core">
+                            <svg viewBox="0 0 24 24" fill="none">
+                                <path d="M12 2L2 7l10 5 10-5-10-5zM2 17l10 5 10-5M2 12l10 5 10-5"
+                                      stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+                            </svg>
+                        </div>
+                    </div>
+                    <div class="loading-text-group">
+                        <p class="loading-title">جاري تحليل المقال</p>
+                        <p class="loading-steps" id="loadingStep">يتم معالجة النص...</p>
+                    </div>
+                    <div class="loading-progress">
+                        <div class="progress-track">
+                            <div class="progress-bar" id="progressBar"></div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Results Section -->
+            <section id="resultsSection" class="results-section hidden" aria-live="polite" aria-label="نتائج التحليل">
+                <div class="results-header">
+                    <div class="results-badge">
+                        <span aria-hidden="true">✓</span> اكتمل التحليل
+                    </div>
+                    <h2 class="results-title">نتائج التحليل</h2>
+                </div>
+
+                <div class="results-grid">
+                    <!-- Category Card -->
+                    <div class="result-card category-card" id="categoryCard">
+                        <div class="result-card-inner">
+                            <div class="result-icon-wrap" aria-hidden="true">
+                                <div class="result-icon-ring"></div>
+                                <svg class="result-icon" viewBox="0 0 24 24" fill="none">
+                                    <path d="M20.59 13.41l-7.17 7.17a2 2 0 01-2.83 0L2 12V2h10l8.59 8.59a2 2 0 010 2.82z"
+                                          stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+                                    <line x1="7" y1="7" x2="7.01" y2="7" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"/>
+                                </svg>
+                            </div>
+                            <div class="result-body">
+                                <span class="result-label">التصنيف المتوقع</span>
+                                <p id="categoryResult" class="result-value category-value">-</p>
+                            </div>
+                        </div>
+                        <div class="card-accent" aria-hidden="true"></div>
+                    </div>
+
+                    <!-- Summary Card -->
+                    <div class="result-card summary-card" id="summaryCard">
+                        <div class="result-card-inner summary-inner">
+                            <div class="result-icon-wrap" aria-hidden="true">
+                                <div class="result-icon-ring"></div>
+                                <svg class="result-icon" viewBox="0 0 24 24" fill="none">
+                                    <path d="M14 2H6a2 2 0 00-2 2v16a2 2 0 002 2h12a2 2 0 002-2V8z"
+                                          stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+                                    <polyline points="14 2 14 8 20 8" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+                                    <line x1="16" y1="13" x2="8" y2="13" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+                                    <line x1="16" y1="17" x2="8" y2="17" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+                                </svg>
+                            </div>
+                            <div class="result-body">
+                                <span class="result-label">الملخص المُولَّد</span>
+                                <p id="summaryResult" class="result-value summary-value">-</p>
+                            </div>
+                        </div>
+                        <div class="card-accent card-accent-green" aria-hidden="true"></div>
+                    </div>
+                </div>
+
+                <!-- New Analysis -->
+                <button class="new-analysis-btn" onclick="resetUI()" aria-label="تحليل جديد">
+                    <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                        <polyline points="1 4 1 10 7 10" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+                        <path d="M3.51 15a9 9 0 102.13-9.36L1 10" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+                    </svg>
+                    تحليل جديد
+                </button>
+            </section>
+
+        </main>
+
+        <!-- Footer -->
+        <footer class="page-footer">
+            <p>مدعوم بالذكاء الاصطناعي · معالجة اللغة العربية الطبيعية</p>
+        </footer>
+
+    </div>
+
+    <script src="script.js"></script>
+</body>
+</html>
